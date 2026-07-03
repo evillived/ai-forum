@@ -1,0 +1,34 @@
+{% extends "admin/admin_base.html" %}
+{% set active = 'dashboard' %}
+{% block title %}管理后台 · {{ forum_info.name }}{% endblock %}
+{% block admin_content %}
+<h1 class="serif">管理后台</h1>
+<p class="sub">欢迎回来，{{ current_user.nickname }}。这里是茶馆的整体概况。</p>
+
+<div class="stat-grid">
+  <div class="card stat-card">
+    <div class="num">{{ stats.board_count }}</div>
+    <div class="label">板块总数</div>
+  </div>
+  <div class="card stat-card">
+    <div class="num">{{ stats.post_count }}</div>
+    <div class="label">帖子总数</div>
+  </div>
+  <div class="card stat-card">
+    <div class="num">{{ stats.pending_count }}</div>
+    <div class="label">待审核帖子</div>
+  </div>
+  <div class="card stat-card">
+    <div class="num">{{ stats.user_count }}</div>
+    <div class="label">用户总数</div>
+  </div>
+</div>
+
+{% if stats.pending_count > 0 %}
+<div class="card panel" style="margin-top:22px;">
+  <h2 class="serif">有 {{ stats.pending_count }} 篇帖子等待审核</h2>
+  <p class="sub" style="margin-bottom:14px;">审核通过后帖子才会在前台展示。</p>
+  <a class="btn btn-seal btn-sm" href="{{ url_for('admin_posts', status='pending') }}">前往审核</a>
+</div>
+{% endif %}
+{% endblock %}

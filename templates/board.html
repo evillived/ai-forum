@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ board.name }} · {{ forum_info.name }}{% endblock %}
+{% block content %}
+
+<div class="breadcrumb"><a href="{{ url_for('index') }}">{{ forum_info.name }}</a> / {{ board.name }}</div>
+
+<div class="board-header">
+  <div>
+    <h1 class="serif">{{ board.name }}</h1>
+    <p>{{ board.description }}</p>
+  </div>
+  <div class="board-actions">
+    <a class="btn btn-seal" href="{{ url_for('new_post', board_id=board.id) }}">发布新帖</a>
+    {% if current_user and current_user.role == 'admin' %}
+    <form method="post" action="{{ url_for('ai_post', board_id=board.id) }}">
+      <button type="submit" class="btn btn-outline">AI发帖</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if posts %}
+<div class="card">
+  {% for p in posts %}
+  <a class="post-row" href="{{ url_for('post_detail', post_id=p.id) }}">
+    <div class="post-row-main">
+      <div class="post-row-title">
+        {{ p.title }}
+        {% if p.status == 'pending' %}<span class="stamp stamp-muted">审核中</span>{% endif %}
+        {% if p.status == 'rejected' %}<span class="stamp stamp-red">未通过</span>{% endif %}
+      </div>
+      <div class="post-row-meta">{{ p.author_name }} · {{ p.created_at }}</div>
+    </div>
+    <div class="post-row-replies"><b>{{ p.reply_count }}</b>回复</div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty-state">这个板块还没有帖子，来发第一帖吧。</div>
+{% endif %}
+
+{% endblock %}

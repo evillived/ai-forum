@@ -1,0 +1,74 @@
+{% extends "admin/admin_base.html" %}
+{% set active = 'posts' %}
+{% block title %}帖子管理 · {{ forum_info.name }}{% endblock %}
+{% block admin_content %}
+<h1 class="serif">帖子管理</h1>
+<p class="sub">按板块查看帖子，审核通过后帖子才会展示在前台。</p>
+
+<div class="toolbar">
+  <form method="get" class="filter-form">
+    <select name="board_id" onchange="this.form.submit()">
+      <option value="">全部板块</option>
+      {% for b in boards %}
+      <option value="{{ b.id }}" {{ 'selected' if selected_board == b.id else '' }}>{{ b.name }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" onchange="this.form.submit()">
+      <option value="">全部状态</option>
+      <option value="pending" {{ 'selected' if selected_status == 'pending' else '' }}>待审核</option>
+      <option value="approved" {{ 'selected' if selected_status == 'approved' else '' }}>已通过</option>
+      <option value="rejected" {{ 'selected' if selected_status == 'rejected' else '' }}>已驳回</option>
+    </select>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>标题</th><th>板块</th><th>作者</th><th>状态</th><th>发布时间</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+      {% for p in posts %}
+      <tr>
+        <td><a href="{{ url_for('post_detail', post_id=p.id) }}">{{ p.title }}</a></td>
+        <td>{{ p.board_name }}</td>
+        <td>{{ p.author_name }}</td>
+        <td>
+          {% if p.status == 'approved' %}<span class="stamp stamp-tea">已通过</span>
+          {% elif p.status == 'pending' %}<span class="stamp stamp-muted">待审核</span>
+          {% else %}<span class="stamp stamp-red">已驳回</span>{% endif %}
+        </td>
+        <td>{{ p.created_at }}</td>
+        <td class="actions">
+          {% if p.status != 'approved' %}
+          <form method="post" action="{{ url_for('admin_posts_approve', post_id=p.id) }}">
+            <button type="submit" class="btn btn-seal btn-sm">通过</button>
+          </form>
+          {% endif %}
+          {% if p.status != 'rejected' %}
+          <form method="post" action="{{ url_for('admin_posts_reject', post_id=p.id) }}">
+            <button type="submit" class="btn btn-outline btn-sm">驳回</button>
+          </form>
+          {% endif %}
+          <button class="btn btn-outline btn-sm text-danger" onclick="openDialog('delete-post-{{ p.id }}')">删除</button>
+        </td>
+      </tr>
+      <dialog class="modal" id="delete-post-{{ p.id }}">
+        <h3 class="serif">删除帖子「{{ p.title }}」？</h3>
+        <p class="sub" style="margin:0 0 4px;">帖子下的全部回复也会被一并删除，此操作不可撤销。</p>
+        <form method="post" action="{{ url_for('admin_posts_delete', post_id=p.id) }}">
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeDialog('delete-post-{{ p.id }}')">取消</button>
+            <button type="submit" class="btn btn-seal btn-sm">确认删除</button>
+          </div>
+        </form>
+      </dialog>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">没有符合条件的帖子</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

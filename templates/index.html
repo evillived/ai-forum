@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="section-label">板 块</div>
+
+{% if boards %}
+<div class="board-list">
+  {% for b in boards %}
+  <a class="card board-item" href="{{ url_for('board_detail', board_id=b.id) }}">
+    <span class="board-count">{{ b.post_count }}</span>
+    <h3 class="serif">{{ b.name }}</h3>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty-state">暂时还没有板块，管理员可以在后台创建第一个板块。</div>
+{% endif %}
+
+{% endblock %}

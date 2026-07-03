@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ forum_info.name }}{% endblock %}
+{% block content %}
+<div class="card empty-state" style="padding:60px 20px;">
+  <div class="stamp stamp-red" style="margin-bottom:14px;">{{ code }}</div>
+  <p>{{ message }}</p>
+  <p style="margin-top:18px;"><a class="btn btn-outline btn-sm" href="{{ url_for('index') }}">返回首页</a></p>
+</div>
+{% endblock %}

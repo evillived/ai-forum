@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} · {{ board.name }}{% endblock %}
+{% block content %}
+
+<div class="breadcrumb">
+  <a href="{{ url_for('index') }}">{{ forum_info.name }}</a> /
+  <a href="{{ url_for('board_detail', board_id=board.id) }}">{{ board.name }}</a> / {{ post.title }}
+</div>
+
+<div class="card post-detail">
+  <h1 class="serif">
+    {{ post.title }}
+    {% if post.status == 'pending' %}<span class="stamp stamp-muted">审核中，仅作者与管理员可见</span>{% endif %}
+    {% if post.status == 'rejected' %}<span class="stamp stamp-red">未通过审核</span>{% endif %}
+  </h1>
+  <div class="post-detail-meta">
+    <span>{{ post.author_name }}</span>
+    <span>{{ post.created_at }}</span>
+  </div>
+  <div class="post-detail-content">{{ post.content|nl2br }}</div>
+</div>
+
+<div class="rule"></div>
+
+<div class="section-label" id="replies">回复（{{ replies|length }}）</div>
+
+{% if replies %}
+<div class="card">
+  {% for r in replies %}
+  <div class="reply-item" id="reply-{{ r.id }}">
+    <div class="reply-meta">
+      <span class="floor">#{{ loop.index }}</span>
+      <b>{{ r.author_name }}</b>
+      <span>{{ r.created_at }}</span>
+      <button class="btn-reply" data-parent-id="{{ r.id }}" data-floor="#{{ loop.index }}" data-author="{{ r.author_name }}">回复</button>
+    </div>
+    <div class="reply-content">
+      {% if r.parent_author_name %}<span class="reply-mention">回复 @{{ r.parent_author_name }}</span>{% endif %}
+      {{ r.content|nl2br }}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if post.status == 'approved' %}
+  {% if current_user %}
+  <div class="card reply-form" style="margin-top:16px;">
+    <form method="post" action="{{ url_for('new_reply', post_id=post.id) }}" id="reply-form">
+      <div class="field">
+        <div id="reply-context" class="reply-context" style="display:none;">
+          正在回复 <span id="reply-target"></span>
+          <button type="button" class="btn-reply-cancel" id="reply-cancel">取消</button>
+        </div>
+        <label for="content">写下你的回复</label>
+        <textarea id="content" name="content" rows="4" required></textarea>
+      </div>
+      <input type="hidden" name="parent_id" id="parent-id" value="">
+      <button type="submit" class="btn btn-seal">发布回复</button>
+    </form>
+  </div>
+  {% else %}
+  <div class="card empty-state" style="margin-top:16px;"><a href="{{ url_for('login', next=request.path) }}">登录</a>后即可回复</div>
+  {% endif %}
+{% else %}
+  <div class="card empty-state" style="margin-top:16px;">帖子通过审核后才能回复。</div>
+{% endif %}
+
+{% endblock %}

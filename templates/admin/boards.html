@@ -1,0 +1,86 @@
+{% extends "admin/admin_base.html" %}
+{% set active = 'boards' %}
+{% block title %}板块管理 · {{ forum_info.name }}{% endblock %}
+{% block admin_content %}
+<h1 class="serif">板块管理</h1>
+<p class="sub">创建、编辑或删除论坛板块。</p>
+
+<div class="card panel">
+  <h2 class="serif">新建板块</h2>
+  <form method="post" action="{{ url_for('admin_boards_create') }}" class="inline-form">
+    <div class="field">
+      <label for="new_name">板块名</label>
+      <input type="text" id="new_name" name="name" maxlength="30" required>
+    </div>
+    <div class="field" style="flex:2;">
+      <label for="new_description">板块介绍</label>
+      <input type="text" id="new_description" name="description" maxlength="120">
+    </div>
+    <div class="field" style="flex:0 0 90px;">
+      <label for="new_sort">排序</label>
+      <input type="number" id="new_sort" name="sort_order" value="0">
+    </div>
+    <button type="submit" class="btn btn-seal">创建板块</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>板块名</th><th>介绍</th><th>排序</th><th>帖子数</th><th>创建时间</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+      {% for b in boards %}
+      <tr>
+        <td>{{ b.name }}</td>
+        <td>{{ b.description }}</td>
+        <td>{{ b.sort_order }}</td>
+        <td>{{ b.post_count }}</td>
+        <td>{{ b.created_at }}</td>
+        <td class="actions">
+          <button class="btn btn-outline btn-sm" onclick="openDialog('edit-board-{{ b.id }}')">编辑</button>
+          <button class="btn btn-outline btn-sm text-danger" onclick="openDialog('delete-board-{{ b.id }}')">删除</button>
+        </td>
+      </tr>
+
+      <dialog class="modal" id="edit-board-{{ b.id }}">
+        <h3 class="serif">编辑板块「{{ b.name }}」</h3>
+        <form method="post" action="{{ url_for('admin_boards_edit', board_id=b.id) }}">
+          <div class="field">
+            <label>板块名</label>
+            <input type="text" name="name" maxlength="30" value="{{ b.name }}" required>
+          </div>
+          <div class="field">
+            <label>板块介绍</label>
+            <input type="text" name="description" maxlength="120" value="{{ b.description }}">
+          </div>
+          <div class="field">
+            <label>排序</label>
+            <input type="number" name="sort_order" value="{{ b.sort_order }}">
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeDialog('edit-board-{{ b.id }}')">取消</button>
+            <button type="submit" class="btn btn-seal btn-sm">保存</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="modal" id="delete-board-{{ b.id }}">
+        <h3 class="serif">删除板块「{{ b.name }}」？</h3>
+        <p class="sub" style="margin:0 0 4px;">该板块下的全部帖子与回复也会被一并删除，此操作不可撤销。</p>
+        <form method="post" action="{{ url_for('admin_boards_delete', board_id=b.id) }}">
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeDialog('delete-board-{{ b.id }}')">取消</button>
+            <button type="submit" class="btn btn-seal btn-sm">确认删除</button>
+          </div>
+        </form>
+      </dialog>
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">暂无板块</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

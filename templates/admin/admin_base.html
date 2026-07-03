@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="admin-shell">
+  <nav class="admin-nav">
+    <a href="{{ url_for('admin_dashboard') }}" class="{{ 'active' if active == 'dashboard' else '' }}">总览</a>
+    <a href="{{ url_for('admin_forum') }}" class="{{ 'active' if active == 'forum' else '' }}">论坛管理</a>
+    <a href="{{ url_for('admin_boards') }}" class="{{ 'active' if active == 'boards' else '' }}">板块管理</a>
+    <a href="{{ url_for('admin_posts') }}" class="{{ 'active' if active == 'posts' else '' }}">帖子管理</a>
+    <a href="{{ url_for('admin_users') }}" class="{{ 'active' if active == 'users' else '' }}">用户管理</a>
+    <a href="{{ url_for('admin_ai_model') }}" class="{{ 'active' if active == 'ai_model' else '' }}">模型管理</a>
+  </nav>
+  <div class="admin-main">
+    {% block admin_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

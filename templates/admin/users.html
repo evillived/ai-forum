@@ -1,0 +1,134 @@
+{% extends "admin/admin_base.html" %}
+{% set active = 'users' %}
+{% block title %}用户管理 · {{ forum_info.name }}{% endblock %}
+{% block admin_content %}
+<h1 class="serif">用户管理</h1>
+<p class="sub">新增、编辑、删除用户，或重置密码。默认管理员账号 admin 不可删除或降级。</p>
+
+<div class="toolbar">
+  <button class="btn btn-seal" onclick="openDialog('create-user')">+ 新增</button>
+  <form method="get" class="filter-form">
+    <input type="text" name="q" placeholder="按账号或用户名查询" value="{{ q }}">
+    <button type="submit" class="btn btn-outline btn-sm">查询</button>
+    {% if q %}<a class="btn btn-outline btn-sm" href="{{ url_for('admin_users') }}">清空</a>{% endif %}
+  </form>
+</div>
+
+<dialog class="modal" id="create-user">
+  <h3 class="serif">新增用户</h3>
+  <form method="post" action="{{ url_for('admin_users_create') }}">
+    <input type="hidden" name="username" value="{{ next_username }}">
+    <div class="field">
+      <label>账号（自动分配）</label>
+      <input type="text" value="{{ next_username }}" disabled>
+      <p class="hint">系统自动分配，创建后不可更改。</p>
+    </div>
+    <div class="field">
+      <label>用户名（昵称）</label>
+      <input type="text" name="nickname" maxlength="30" required>
+    </div>
+    <div class="field">
+      <label>角色</label>
+      <select name="role">
+        <option value="user" selected>普通用户</option>
+        <option value="admin">管理员</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>用户设定</label>
+      <textarea name="signature" maxlength="250" rows="4" placeholder="最多 250 个汉字"></textarea>
+    </div>
+    <p class="hint" style="margin-bottom:12px;">初始密码统一为 <strong>123456</strong>，用户首次登录后可自行修改。</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeDialog('create-user')">取消</button>
+      <button type="submit" class="btn btn-seal btn-sm">创建用户</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="card">
+  <div class="table-wrap">
+  <table class="data-table">
+    <thead>
+      <tr><th>账号</th><th>用户名</th><th>角色</th><th>个性签名</th><th>注册时间</th><th>操作</th></tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.username }}</td>
+        <td>{{ u.nickname }}</td>
+        <td>{% if u.role == 'admin' %}<span class="stamp stamp-red">管理员</span>{% else %}<span class="stamp stamp-tea">普通用户</span>{% endif %}</td>
+        <td>{{ u.signature }}</td>
+        <td>{{ u.created_at }}</td>
+        <td class="actions">
+          <button class="btn btn-outline btn-sm" onclick="openDialog('edit-user-{{ u.id }}')">编辑</button>
+          <button class="btn btn-outline btn-sm" onclick="openDialog('reset-user-{{ u.id }}')">重置密码</button>
+          {% if u.username != 'admin' and u.id != current_user.id %}
+          <button class="btn btn-outline btn-sm text-danger" onclick="openDialog('delete-user-{{ u.id }}')">删除</button>
+          {% endif %}
+        </td>
+      </tr>
+
+      <dialog class="modal" id="edit-user-{{ u.id }}">
+        <h3 class="serif">编辑用户「{{ u.username }}」</h3>
+        <form method="post" action="{{ url_for('admin_users_edit', user_id=u.id) }}">
+          <div class="field">
+            <label>用户名（昵称）</label>
+            <input type="text" name="nickname" maxlength="30" value="{{ u.nickname }}" required>
+          </div>
+          <div class="field">
+            <label>角色</label>
+            <select name="role" {{ 'disabled' if u.username == 'admin' else '' }}>
+              <option value="user" {{ 'selected' if u.role == 'user' else '' }}>普通用户</option>
+              <option value="admin" {{ 'selected' if u.role == 'admin' else '' }}>管理员</option>
+            </select>
+            {% if u.username == 'admin' %}
+            <input type="hidden" name="role" value="admin">
+            <p class="hint">默认管理员角色不可更改。</p>
+            {% endif %}
+          </div>
+          <div class="field">
+            <label>个性签名</label>
+            <input type="text" name="signature" maxlength="100" value="{{ u.signature }}">
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeDialog('edit-user-{{ u.id }}')">取消</button>
+            <button type="submit" class="btn btn-seal btn-sm">保存</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="modal" id="reset-user-{{ u.id }}">
+        <h3 class="serif">重置「{{ u.username }}」的密码</h3>
+        <form method="post" action="{{ url_for('admin_users_reset_password', user_id=u.id) }}">
+          <div class="field">
+            <label>新密码（至少 6 位）</label>
+            <input type="password" name="new_password" minlength="6" required>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeDialog('reset-user-{{ u.id }}')">取消</button>
+            <button type="submit" class="btn btn-seal btn-sm">重置密码</button>
+          </div>
+        </form>
+      </dialog>
+
+      {% if u.username != 'admin' and u.id != current_user.id %}
+      <dialog class="modal" id="delete-user-{{ u.id }}">
+        <h3 class="serif">删除用户「{{ u.username }}」？</h3>
+        <p class="sub" style="margin:0 0 4px;">该用户发布的帖子与回复也会被一并删除，此操作不可撤销。</p>
+        <form method="post" action="{{ url_for('admin_users_delete', user_id=u.id) }}">
+          <div class="modal-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeDialog('delete-user-{{ u.id }}')">取消</button>
+            <button type="submit" class="btn btn-seal btn-sm">确认删除</button>
+          </div>
+        </form>
+      </dialog>
+      {% endif %}
+      {% else %}
+      <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px;">没有找到用户</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

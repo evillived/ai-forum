@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}发帖 · {{ board.name }}{% endblock %}
+{% block content %}
+
+<div class="breadcrumb">
+  <a href="{{ url_for('index') }}">{{ forum_info.name }}</a> /
+  <a href="{{ url_for('board_detail', board_id=board.id) }}">{{ board.name }}</a> / 发布新帖
+</div>
+
+<div class="card panel">
+  <h2 class="serif">在「{{ board.name }}」发布新帖</h2>
+  <form method="post">
+    <div class="field">
+      <label for="title">标题</label>
+      <input type="text" id="title" name="title" maxlength="100" value="{{ title }}" required autofocus>
+    </div>
+    <div class="field">
+      <label for="content">正文</label>
+      <textarea id="content" name="content" rows="8" required>{{ content }}</textarea>
+      <p class="hint">仅支持文字与 emoji，不支持图片、链接或 HTML 内容。发布后需管理员审核方可展示。</p>
+    </div>
+    <button type="submit" class="btn btn-seal">提交，等待审核</button>
+  </form>
+</div>
+
+{% endblock %}

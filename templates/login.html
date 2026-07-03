@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}登录 · {{ forum_info.name }}{% endblock %}
+{% block content %}
+<div class="login-shell">
+  <div class="card login-card">
+    <span class="stamp stamp-red">入 座</span>
+    <h1 class="serif">登录 {{ forum_info.name }}</h1>
+    <p class="desc">输入账号与密码，进入茶馆。</p>
+    <form method="post" action="{{ url_for('login') }}">
+      <div class="field">
+        <label for="username">账号</label>
+        <input type="text" id="username" name="username" value="{{ username }}" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">密码</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-seal">登 录</button>
+    </form>
+    <p class="login-hint">默认管理员账号：admin　初始密码：123456</p>
+  </div>
+</div>
+{% endblock %}
